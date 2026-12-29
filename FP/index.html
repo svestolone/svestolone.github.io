@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four nests planner</title>
+<meta name="claude:search" content="A guided household financial planning calculator built around four nests: insurance, liquidity, retirement and assets. A person enters income, bills, savings, debts and pension details step by step and sees how full each nest is and where the next spare money goes. Robin's-egg blue page with drawn nests and eggs. Also: emergency fund calculator, retirement calculator, insurance gap calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c3e8e3,#0f2523);--card:light-dark(#fff,#19352f);--ink:light-dark(#11302c,#e9f5f1);--soft:light-dark(#3f5f5a,#a9c7c0);--line:light-dark(#b9d3ce,#3a5a54);--deep:light-dark(#0c4a42,#07191a);--twig:light-dark(#80502c,#b9824f);--yolk:#ffc233;--blue:light-dark(#5bb5ad,#4c9e97);--bad:light-dark(#a92b18,#ff9d8a);--ok:light-dark(#0b6b53,#7fdcbb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0}h2{font-size:32px}h3{font-size:20px}p{margin:0}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+button{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--deep);padding:0 18px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.main{background:var(--yolk);color:#1d1a08;border-color:var(--yolk)}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);color:#fff;padding-block:20px 0}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}
+h1{font-size:34px}header p{color:#cfe9e4;max-width:56ch}
+nav{display:flex;overflow-x:auto;gap:4px;margin-top:16px}
+nav button{flex:1 0 auto;border:0;border-radius:12px 12px 0 0;background:transparent;color:#cfe9e4;padding:0 14px}
+nav button[aria-current]{background:var(--bg);color:var(--ink)}
+.note{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:14px;font-size:15px}
+.note div{display:flex;gap:8px;flex-wrap:wrap}.note button{border-width:1px;font-size:14px}
+</style>
+<header><div class="wrap"><div class="top"><div><h1>Four nests planner</h1><p>Answer a few questions. See how safe you are, and where your next spare money should go.</p></div></div>
+<nav id="nav" aria-label="Steps"></nav></div></header>
+<div class="wrap note"><span id="msg"></span><div><button id="blank">Start blank</button><button id="example">Load example</button><button id="undo" hidden>Undo</button></div></div>
+<style>
+main.wrap{padding-bottom:56px}
+.step{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.intro{margin:8px 0 18px;color:var(--soft);max-width:58ch}
+.out{background:var(--card);border-radius:22px;padding:22px;position:sticky;top:12px}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font:700 19px Gabarito,sans-serif;padding:0;margin-bottom:8px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.f small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.in{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--soft);border-radius:10px;padding-inline:10px;gap:4px}
+.in:focus-within{outline:3px solid var(--yolk)}.in span{color:var(--soft);font-size:14px;white-space:nowrap}
+.in input{width:100%;height:42px;border:0;outline:0;background:transparent;color:var(--ink);font:600 16px Figtree,sans-serif;text-align:right}
+select{width:100%;height:44px;border:1.5px solid var(--soft);border-radius:10px;background:var(--card);color:var(--ink);font:600 16px Figtree,sans-serif;padding-inline:8px}
+input[type=checkbox]{width:26px;height:26px;justify-self:end;accent-color:var(--ok)}
+.debt{display:grid;grid-template-columns:1.1fr 1.2fr 1fr .8fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.debt.head{color:var(--soft);font-size:14px}.debt .in{padding-inline:6px}
+details{margin:0 0 14px;border-radius:14px;background:light-dark(#e2f4f1,#143029);padding:0 16px}summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}summary::before{content:"+";font:800 22px Gabarito,sans-serif;width:24px}details[open] summary::before{content:"–"}
+details>div{padding-bottom:16px}details ul{margin:0;padding-left:20px}details li{margin-bottom:8px}
+.go{display:flex;gap:10px;margin-top:20px}
+.big{font-size:44px;font-weight:700;overflow-wrap:anywhere}.st{font-weight:700}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.out>*+*{margin-top:12px}.nest{width:min(230px,70%);display:block;margin:0 auto}
+.kv{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.kv b{text-align:right}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--yolk)}
+.eggs{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.eggs i{width:19px;height:25px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--yolk)}.eggs i.b{background:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.mix{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}.mix .in{padding-inline:6px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 28px}.four section{background:var(--card);border-radius:20px;padding:16px}.four .nest{width:100%}.four .big{font-size:32px}
+ol.plan{list-style:none;padding:0;margin:14px 0}ol.plan li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-top:2px solid var(--deep)}ol.plan b{font:700 19px Gabarito,Figtree,sans-serif}
+.fine{font-size:14px;color:var(--soft);max-width:80ch}
+@media(max-width:820px){.step{grid-template-columns:minmax(0,1fr)}.out{position:static}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.f{grid-template-columns:minmax(0,1fr) 128px}ol.plan li{grid-template-columns:1fr;gap:2px}.debt{grid-template-columns:1fr 1fr 1fr}.debt>:first-child{grid-column:1/-1;font-weight:700}.debt.head>:first-child{display:none}.debt.head{display:grid}.big{font-size:38px}.debt,.mix{gap:6px}}
+</style>
+<main class="wrap" id="main"></main>
+<script>
+/*CALC*/
+const DEBTS=[['mort','Mortgage'],['car','Car loan'],['card','Credit cards'],['study','Student loan'],['pers','Personal or other']];
+const ASSETS=[['Bd','Bonds and cash'],['Sh','Shares'],['Pr','Property funds'],['Co','Gold, commodities']];
+const COSTLY=8;
+function need(o){ // pot needed on the day work stops; spending rises with prices
+  const mi=(1+o.infl/100)**(1/12),mr=(1+o.ret/100)**(1/12),n=Math.max(0,Math.round((o.life-o.stop)*12)),wait=Math.max(0,Math.round((o.penAge-o.stop)*12));
+  const first=o.spend*mi**Math.round((o.stop-o.age)*12);let t=0;
+  for(let m=0;m<n;m++){const inc=m<wait?0:o.pay*(o.rises?mi**(m-wait):1);t+=Math.max(first*mi**m-inc,0)/mr**m}
+  return t}
+function payFor(gap,ret,n){if(gap<=0)return 0;if(n<=0)return Infinity;const r=(1+ret/100)**(1/12)-1;return r?gap*r/((1+r)**n-1):gap/n}
+function pension(s,stop,life){
+  const start=Math.max(s.penAge,stop),r=(1+s.penRet/100)**(1/12),n1=Math.round((stop-s.age)*12),n2=Math.round((start-stop)*12);
+  let b=s.penBal;for(let i=0;i<n1;i++)b=b*r+s.penCon;b*=r**n2;
+  if(s.penPay!=null)return{start,pay:s.penPay,pot:b,own:true};
+  const g=s.penUp?(1+s.infl/100)**(1/12):1,n=Math.round((life-start)*12);let a=0;for(let m=0;m<n;m++)a+=(g/r)**m;
+  return{start,pay:a?b/a:0,pot:b}}
+function retire(s,ch={}){
+  const stop=Math.max(s.age,ch.stop??s.stop),life=Math.max(s.life,stop),spend=ch.spend??s.spend,p=pension(s,stop,life),n=Math.round((stop-s.age)*12);
+  const pot=need({age:s.age,stop,life,spend,infl:s.infl,ret:s.ret,pay:p.pay,penAge:p.start,rises:s.penUp});
+  const grown=s.nestR*(1+s.ret/100)**(n/12),gap=Math.max(0,pot-grown);
+  return{stop,life,n,p,pot,grown,gap,pay:payFor(gap,s.ret,n),later:d=>payFor(gap,s.ret,n-d),first:spend*(1+s.infl/100)**(n/12)}}
+function calc(s){
+  const living=['food','trans','phone','util','rent','prem','other'].reduce((a,k)=>a+s[k],0)+s.newPrem;
+  const D=DEBTS.map(([k,name])=>({k,name,bal:s[k+'B'],pay:s[k+'B']>0?s[k+'P']:0,rate:s[k+'R']}));
+  const repay=D.reduce((a,d)=>a+d.pay,0),owe=D.reduce((a,d)=>a+d.bal,0),out=living+repay,spare=s.income-out;
+  const own=s.cash+s.nestR+s.nestG+s.home+s.penBal,usable=s.cash+s.nestG;
+  // insurance
+  const fam=s.famM??living,mk=(n,h)=>({need:n,have:h,gap:Math.max(0,n-h),pct:n?Math.min(1,h/n):1});
+  const death=mk(s.deps?fam*12*s.famY+s.edu+owe+s.fin:owe+s.fin,s.lifeC+usable),ci=mk(out*s.ciM+s.ciX,s.ciC+usable),dis=mk(s.income>0?out:0,s.disC);
+  const ins={fam,death,ci,dis,open:[!s.hosp,death.gap>0,ci.gap>0,dis.gap>0].filter(Boolean).length,pct:((s.hosp?1:0)+death.pct+ci.pct+dis.pct)/4};
+  // liquidity
+  const M=Math.max(1,Math.round(s.months)),T=+s.term,target=out*M,fits=T<M,early=fits?M-T:0,late=fits?(T?M-1:M):0,inv=late*out;
+  const y=(T||12)/12,home=1+s.homeRet/100*y,forg=(1+s.billRet/100*y)*(1-s.fxCost/100);
+  const liq={M,T,target,fits,early,late,interest:inv*s.billRet/100,days:out?inv*s.billRet/100/out*30.4:0,runway:out?s.cash/out:0,gap:Math.max(0,target-s.cash),pct:target?Math.min(1,s.cash/target):0,inv,y,even:1-home/forg,drop:inv*(forg*(1-s.fxDrop/100)-1),stay:inv*(home-1)};
+  const ret=retire(s);
+  // growth
+  const spec=Math.min(100,s.spec)/100,sum=ASSETS.reduce((a,[k])=>a+s['w'+k],0)||1;let avg=0,bad=-spec;const mix=ASSETS.map(([k,n])=>{const w=(1-spec)*s['w'+k]/sum;avg+=w*s['r'+k]/100;bad-=w*s['l'+k]/100;return[n,w]});avg=(1-spec)>0?avg:0;
+  const core=s.nestG*(1-spec),coreR=(1-spec)?avg/(1-spec):0,gro={spec,mix:[...mix,['Speculative',spec]],coreR,bad,badVal:s.nestG*(1+bad),typ:core*(1+coreR)**s.gY,real:core*((1+coreR)/(1+s.infl/100))**s.gY};
+  // month-by-month order: 1 month cash, costly debt, full liquidity
+  let cash=s.cash,live=D.filter(d=>d.bal>0&&d.rate>=COSTLY).map(d=>({...d})),m=0,bill=out,free=spare,t={start:null,debt:null,liq:null};const costly=live.map(d=>d.name);
+  for(;m<=720;m++){
+    if(cash>=Math.min(bill,bill*M)&&t.start==null)t.start=m;
+    if(!live.length&&t.debt==null)t.debt=m;
+    if(!live.length&&cash>=bill*M-.5){t.liq=m;break}
+    if(free<=0)break;
+    let f=free;
+    for(const d of live){d.bal=d.bal*(1+d.rate/1200)-d.pay}
+    if(t.start==null)cash+=f;else if(live.length){live.sort((a,b)=>b.rate-a.rate);for(const d of live){const x=Math.min(f,Math.max(0,d.bal));d.bal-=x;f-=x}cash+=f}else cash+=f;
+    for(const d of live)if(d.bal<=.5){free+=d.pay;bill-=d.pay}
+    live=live.filter(d=>d.bal>.5)}
+  const rp=t.liq!=null?ret.later(t.liq):null;
+  return{living,repay,owe,out,spare,own,D,ins,liq,ret,gro,plan:{t,costly,free,target:bill*M,rp,extra:Math.max(0,s.cash-bill*M)}}}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const F=(id,label,ex,type='m',hint='',keep)=>({id,label,ex,type,hint,keep});
+// ---- fields; ex = example value; keep = stays as default when blank
+const G={
+ month:[['About you',[F('cur','Currency sign','$','t','Any currency works. Use one for everything.',1),F('age','Your age',40,'n','',1),F('income','Monthly take-home pay',6000,'m','After tax and pension contributions')]],
+  ['Monthly bills',[F('food','Food and daily needs',900),F('trans','Transport',300),F('phone','Phone and internet',100),F('util','Utilities',250),F('rent','Rent',0,'m','Leave at 0 if you have a mortgage; loans come next'),F('prem','Insurance you already pay',250),F('other','Family and everything else',500)]]],
+ own:[['What you have already',[F('cash','Emergency savings',10000,'m','Cash you can reach. This starts your Liquidity Nest'),F('nestR','Savings kept for retirement',40000,'m','Leave out your state or work pension. This starts your Retirement Nest'),F('nestG','Other investments',5000,'m','Shares, funds, gold, crypto. This starts your Asset Nest'),F('home','Property you own',400000,'m','Rough market value. Counted in your worth, not as spending money')]]],
+ ins:[['Hospital bills',[F('hosp','I have health or hospital cover',true,'c','Public or private')]],
+  ['If you died',[F('deps','Someone relies on my income',true,'c'),F('famM','Family needs each month',null,'m','Blank = your living costs without loans'),F('famY','For how many years',15,'n','Until the youngest is independent',1),F('edu','Children’s education',60000),F('fin','Funeral and final costs',15000),F('lifeC','Life cover you have now',200000)]],
+  ['If you got seriously ill',[F('ciM','Months you may need to recover',36,'n','Cancer, stroke and heart attack can take years',1),F('ciX','Extra care and treatment',20000),F('ciC','Critical illness cover you have',50000)]],
+  ['If you could not work again',[F('disC','Monthly disability income cover',0,'m','What the policy would pay you each month')]],
+  ['Closing the gaps',[F('newPrem','Monthly cost of new cover',0,'m','Type in your quotes. It is added to your monthly bills')]]],
+ liq:[['Your runway',[F('months','Months to recover from losing income',6,'n','3 to 6 for a steady job. 12 or more if income is irregular',1)]],
+  ['Where the money sits',[F('term','How long is it locked in?','3','s','Bills or fixed deposits',1),F('billRet','Yearly return you found',4,'p','Example only. Enter today’s rate'),F('fx','It is in a foreign currency',false,'c')]]],
+ fx:[['Foreign currency check',[F('homeRet','Yearly return at home instead',2,'p'),F('fxCost','Cost to change money, there and back',.5,'p'),F('fxDrop','Test: foreign currency falls by',5,'p','',1)]]],
+ ret:[['Your retirement',[F('stop','Age you stop full-time work',65,'n','',1),F('spend','Monthly spending, in today’s money',3000),F('life','Plan until age',95,'n','Plan long. Living longer is the risk',1),F('infl','Prices rise each year by',2.5,'p','',1),F('ret','Your savings earn each year',4,'p','For example, a bond you found',1)]],
+  ['Your national or work pension',[F('penBal','Balance now',90000,'m','CPF, 401(k), superannuation, EPF and similar'),F('penCon','Monthly contributions',1200,'m','Yours plus your employer’s'),F('penRet','It earns each year',3,'p','',1),F('penAge','Payouts start at age',65,'n','',1),F('penPay','Monthly payout, if you know it',null,'m','From your statement, in the money of that year. Blank = we estimate'),F('penUp','Payouts rise with prices',false,'c')]]],
+ gro:[['Your Asset Nest',[F('gY','Years before you need this money',10,'n','',1),F('spec','Share you could afford to lose completely',5,'p','Crypto, single shares. 5% is prudent, 10% is plenty')]]]};
+const DEF={mort:[250000,1500,3],car:[0,0,0],card:[2000,200,25],study:[0,0,0],pers:[0,0,0]};
+const STY={Careful:[70,20,5,5],Balanced:[40,45,10,5],Bold:[15,70,10,5]},AS={Bd:[3.5,15],Sh:[6.5,45],Pr:[5.5,40],Co:[3,35]};
+const TERMS=[[0,'Any time'],[1,'1 month'],[2,'2 months'],[3,'3 months'],[4,'4 months'],[6,'6 months'],[12,'1 year']];
+const defs={};Object.values(G).flat().forEach(([,fs])=>fs.forEach(f=>defs[f.id]=f));
+DEBTS.forEach(([k])=>['B','P','R'].forEach((x,i)=>defs[k+x]=F(k+x,'',DEF[k][i],x=='R'?'p':'m')));
+ASSETS.forEach(([k],i)=>{defs['w'+k]=F('w'+k,'',STY.Balanced[i],'p','',1);defs['r'+k]=F('r'+k,'',AS[k][0],'p','',1);defs['l'+k]=F('l'+k,'',AS[k][1],'p','',1)});
+const ex=()=>Object.fromEntries(Object.values(defs).map(f=>[f.id,f.ex])),empty=()=>Object.fromEntries(Object.values(defs).map(f=>[f.id,f.keep?f.ex:f.type=='c'?false:f.ex===null?null:0]));
+let S=ex(),step=0,isEx=true,old=null;
+const c=()=>esc(S.cur||''),fmt=n=>!isFinite(n)?'–':(n<0?'−':'')+c()+Math.round(Math.abs(n)).toLocaleString('en-US'),pc=n=>(Math.round(n*1000)/10)+'%';
+const dur=m=>m<=0?'now':m<24?m+(m==1?' month':' months'):(Math.round(m/1.2)/10)+' years';
+// ---- pictures
+const nest=p=>{const n=p>=.995?5:Math.min(4,Math.floor(p*5+.001)),x=[62,100,138,81,119],y=[62,56,62,40,40];return`<svg class="nest" viewBox="0 0 200 130" role="img" aria-label="Nest ${Math.round(p*100)}% full">`+[3,4,0,1,2].map(i=>`<ellipse cx="${x[i]}" cy="${y[i]}" rx="17" ry="23" fill="${i<n?'var(--yolk)':'none'}" stroke="var(--twig)" stroke-width="2" ${i<n?'':'stroke-dasharray="4 4"'}/>`).join('')+`<path d="M18 66Q100 96 182 66Q172 122 100 124Q28 122 18 66Z" fill="var(--twig)"/><g fill="none" stroke="var(--card)" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"><path d="M34 84Q90 108 160 88M44 100Q100 116 150 98M60 90L84 112M120 92L98 116M146 84L124 110"/></g><path d="M18 66L4 58M182 66L197 56M26 78L10 82M174 78L192 84" stroke="var(--twig)" stroke-width="4" stroke-linecap="round"/></svg>`};
+const st=(good,t)=>`<p class="st ${good?'ok':'bad'}">${t}</p>`,kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`,bar=(n,o,m='')=>`<div><div class="kv"><span>${n}</span><b>${o.gap>0?fmt(o.gap)+m+' short':'Covered'}</b></div><div class="bar"><i style="width:${o.pct*100}%"></i></div><small>Need ${fmt(o.need)}${m}, have ${fmt(o.have)}${m}</small></div>`;
+// ---- steps
+const teach=(t,b)=>`<details><summary>${t}</summary><div>${b}</div></details>`;
+const inp=(f,label,bare)=>{const a=`id="${f.id}" aria-label="${esc(label||f.label)}"`;if(f.type=='c')return`<input type="checkbox" ${a}>`;if(f.type=='s')return`<select ${a}>${TERMS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;return`<div class="in">${f.type=='m'&&!bare?'<span class="cur"></span>':''}<input ${a} ${f.type=='t'?'maxlength="4"':'inputmode="decimal"'} autocomplete="off">${f.type=='p'?'<span>%</span>':''}</div>`};
+const STEPS=[
+{n:'Your month',t:'What comes in, what goes out?',i:'Rough numbers are fine. You can come back and change them.',g:['month'],o:r=>`<p>Left over each month</p><p class="big">${fmt(r.spare)}</p>${r.spare>0?st(1,'You spend less than you earn. This is what fills your nests.'):st(0,S.income?'You spend more than you earn. Closing this gap comes before anything else.':'Enter your take-home pay. If you live on savings, enter any pension you receive.')}${kv('Money in',fmt(S.income))+kv('Living costs',fmt(r.living))+kv('Loan repayments (next step)',fmt(r.repay))}`},
+{n:'Own and owe',t:'What do you have, what do you owe?',i:'Savings you already have give your nests a head start.',g:['own'],x:()=>`<fieldset><legend>What you owe</legend><div class="debt head"><span></span><span>Balance</span><span>Monthly</span><span>Interest</span></div>${DEBTS.map(([k,n])=>`<div class="debt"><span>${n}</span>${['B','P','R'].map((x,i)=>inp(defs[k+x],n+[' balance',' monthly repayment',' yearly interest'][i],1)).join('')}</div>`).join('')}</fieldset>`+teach('Teach me: which debts matter most?',`<ul><li><b>Costly debt</b> charges ${COSTLY}% a year or more, like credit cards. Clearing it is a sure win: few safe investments earn that much.</li><li><b>Cheaper debt</b>, like most mortgages, can run alongside your saving.</li><li>Keep one month of bills in cash before paying extra. Otherwise the next surprise goes back on the card.</li></ul>`),o:r=>`<p>What you own minus what you owe</p><p class="big">${fmt(r.own-r.owe)}</p>${r.plan.costly.length?st(0,'Costly debt: '+r.plan.costly.join(', ')+'. Clear this early.'):st(1,'No costly debt.')}${kv('You own, with pension',fmt(r.own))+kv('You owe',fmt(r.owe))+kv('Repayments each month',fmt(r.repay))}`},
+{n:'Insurance Nest',t:'What if you could not earn?',i:'This comes early because the premium becomes one of your monthly bills.',g:['ins'],p:teach('Teach me: the four kinds of cover',`<ul><li><b>Hospital cover</b> pays the hospital. Get this first.</li><li><b>Life cover</b> pays your family if you die. It matters only if someone relies on your income, or would inherit your loans.</li><li><b>Critical illness cover</b> pays you one lump sum when a listed illness is diagnosed. It replaces income while you recover.</li><li><b>Disability income cover</b> pays you monthly if you cannot work, whatever the cause. This is the one many people miss. A bad back or depression is not a “critical illness”, yet it can stop work for years. It usually replaces part of your pay, not all.</li></ul>`)+teach('Teach me: how to buy without overpaying',`<ul><li>Buy only the <b>gap</b>: what you need, minus your savings and the cover you have. Check work and government cover first.</li><li><b>Term insurance</b> covers a set number of years and builds no cash value. For the same cover it usually costs far less than whole life.</li><li>Match the term to the need: until the children are independent or the mortgage is paid.</li><li>Ask three questions. What is not covered? How long before it pays? Can the premium go up?</li><li>Full cover too expensive? Partial cover beats none. Start with the event that would hurt most.</li></ul>`),o:r=>{const a=r.ins;return nest(a.pct)+`<p class="big">${a.open?a.open+(a.open>1?' gaps':' gap'):'No gaps'}</p>${a.open?st(0,'Get quotes for the shortfalls below.'):st(1,'Covered on these numbers. Check again after big life changes.')}${kv('Hospital bills',S.hosp?'Covered':'No cover')}${bar('If you died',a.death)}${bar('Serious illness',a.ci)}${S.income>0?bar('Cannot work',a.dis,' a month'):''}<p class="fine">Your emergency savings and other investments count as “have” for death and illness. A common rule of thumb is 9 times yearly income for death (${fmt(S.income*108)}) and 4 times for critical illness (${fmt(S.income*48)}).</p>`}},
+{n:'Liquidity Nest',t:'How long could you last without income?',i:'Money for bills if work stops. Safe and easy to reach matters more than return.',g:['liq','fx'],p:teach('Teach me: how staggering works',`<ul><li>Say your runway is 6 months and your bill locks money for 3. Keep 3 months in cash, and put 3 months in bills.</li><li>Then buy a little each month instead of all at once. Soon one bill matures every month, like a pay cheque.</li><li>After that you need only about 1 month in cash, and the rest can earn.</li><li>The lock-in must be <b>shorter</b> than your runway. With 6-month bills, plan for more than 6 months.</li><li>Interest is a bonus that helps you keep up with prices. It adds days to your runway, not months.</li></ul>`),o:r=>{const l=r.liq,e=k=>`<div class="eggs" role="img" aria-label="${l.M-k} months in cash, ${k} in bills">${Array.from({length:Math.min(36,l.M)},(_,i)=>`<i${i>=l.M-k?' class="b"':''}></i>`).join('')}</div>`;return nest(l.pct)+`<p>Your nest needs</p><p class="big">${fmt(l.target)}</p>${!l.target?st(0,'Enter your monthly bills in the first step.'):l.gap?st(0,'You have '+l.runway.toFixed(1)+' of '+l.M+' months. '+fmt(l.gap)+' to go.'):st(1,'Full. You could last '+l.runway.toFixed(1)+' months.')}${l.fits?(l.T?`<div class="kv"><span>At the start: ${l.M-l.early} months cash, ${l.early} in bills</span></div>${e(l.early)}<div>Once staggered: 1 month cash, ${l.late} in bills</div>${e(l.late)}`:kv('Reach it any time','No cash split needed'))+kv('Interest in a year, when full',fmt(l.interest)+' ('+l.days.toFixed(0)+' days of bills)'):st(0,`A ${l.T}-month lock-in is too long for a ${l.M}-month runway. Choose a shorter one, or plan for more than ${l.T} months.`)}${S.fx&&l.fits?kv('You lose out if that currency falls more than',l.even>0?pc(l.even)+' in '+(l.T||12)+' months':'Costs already cancel the gain')+kv(`If it falls ${S.fxDrop}%`,fmt(l.drop))+kv('Staying in home currency',fmt(l.stay)):''}`}},
+{n:'Retirement Nest',t:'What will stopping work cost?',i:'Enter today’s prices. We work out what they become.',g:['ret'],p:teach('Teach me: how this is worked out',`<ul><li>First we raise your monthly spending by inflation until the day you stop, and every year after.</li><li>Then we take off your pension payouts.</li><li>What remains must come from your own nest. We find the pot that pays it and reaches zero at your “plan until” age. This is amortization, like a home loan in reverse.</li><li>Real returns go up and down. A bad market just after you stop hurts most, so treat this as a target to review each year.</li></ul>`),o:r=>{const a=r.ret,x=(t,o)=>kv(t,isFinite(o.pay)?fmt(o.pay)+' a month':'–');return nest(a.pot?Math.min(1,a.grown/a.pot):S.spend?1:0)+`<p>${a.n?'You need by age '+a.stop:'You need now'}</p><p class="big">${fmt(a.pot)}</p>${!S.spend?st(0,'Enter your monthly spending in retirement.'):a.gap<1?st(1,'On track on these numbers.'):st(0,a.n?`Save ${fmt(a.pay)} a month to get there.`:`You are ${fmt(a.gap)} short. Spending less or some part-time work closes it.`)}${kv('Your savings will grow to',fmt(a.grown))+kv(`First month’s spending at ${a.stop}`,fmt(a.first))+kv(`Pension from age ${a.p.start}${a.p.own?'':', our estimate'}`,fmt(a.p.pay)+' a month')+kv('Spare each month now',fmt(r.spare))}${a.gap>=1&&a.n?`<h3>Too much? Try one of these</h3>${x('Stop 3 years later',retire(S,{stop:S.stop+3}))}${x('Spend 10% less',retire(S,{spend:S.spend*.9}))}${x('Do both',retire(S,{stop:S.stop+3,spend:S.spend*.9}))}`:''}`}},
+{n:'Asset Nest',t:'Money that can take a knock',i:'Only what is left after the first three nests. It can fall without changing your life.',g:['gro'],b:()=>`<div class="seg" id="sty">${Object.keys(STY).map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`,p:teach('Teach me: core and play money',`<ul><li><b>The core</b> is spread widely: bonds, shares across many countries, some property and gold. Low-cost funds do this for you. It will fall at times, but total loss is very unlikely.</li><li><b>Play money</b> can go to zero, so cap it. If 5% goes to zero, you lose 5%.</li><li>Needing it within 5 years? Keep it in bills or deposits instead.</li><li>Once a year, move back to your chosen mix.</li></ul>`)+teach('Change the mix and assumptions',`<p style="margin-bottom:10px">These are our round-number assumptions, not forecasts.</p><div class="mix"><span></span><span>Mix</span><span>Yearly return</span><span>Loss in a bad year</span></div>${ASSETS.map(([k,n])=>`<div class="mix"><span>${n}</span>${['w','r','l'].map((x,i)=>inp(defs[x+k],n+[' share of mix',' yearly return',' bad year loss'][i],1)).join('')}</div>`).join('')}`),o:r=>{const g=r.gro;return`<p>In a very bad year, ${fmt(S.nestG)} could become</p><p class="big">${fmt(g.badVal)}</p>${S.gY<5?st(0,'You need this within 5 years. That is too soon for this nest.'):S.spec>10?st(0,'More than 10% in play money is a gamble, not a plan.'):st(1,'If that number would keep you awake, choose Careful.')}${g.mix.filter(m=>m[1]>0).map(([n,w])=>`<div><div class="kv" style="border:0;padding:0"><span>${n}</span><b>${Math.round(w*100)}%</b></div><div class="bar"><i style="width:${w*100}%"></i></div></div>`).join('')}${kv(`Typical result after ${S.gY} years`,fmt(g.typ))+kv('In today’s prices',fmt(g.real))}<p class="fine">Counts play money as zero. Real results could be higher or lower.</p>`}},
+{n:'My plan'}];
+const sets=k=>G[k].map(([t,fs])=>`<fieldset><legend>${t}</legend>${fs.map(f=>`<div class="f"><label for="${f.id}">${f.label}${f.hint?`<small>${f.hint}</small>`:''}</label>${inp(f)}</div>`).join('')}</fieldset>`).join('');
+$('nav').innerHTML=STEPS.map((s,i)=>`<button data-s="${i}">${s.n}</button>`).join('');
+$('main').innerHTML=STEPS.map((s,i)=>s.g?`<div class="step" id="p${i}"><div><h2>${s.t}</h2><p class="intro">${s.i}</p>${s.b?s.b():''}${s.g.map(k=>`<div id="g-${k}">${sets(k)}</div>`).join('')}${s.x?s.x():''}${s.p||''}<div class="go">${i?`<button data-s="${i-1}">Back</button>`:''}<button class="main" data-s="${i+1}">Next: ${STEPS[i+1].n}</button></div></div><div class="out" id="o${i}" aria-live="polite"></div></div>`:`<div id="p${i}"><div id="o${i}"></div><div class="go"><button data-s="${i-1}">Back</button><button class="main" id="copy">Copy my plan</button></div></div>`).join('');
+const plan=r=>{if(!r.out)return[['First','Enter your income and bills','Go back to Your month. The plan builds itself from there.']];const p=r.plan,t=p.t,a=r.ret,li=[],add=(w,h,b)=>li.push([w,h,b]);
+ if(r.spare<0)add('First','Get spending below income',`You are ${fmt(-r.spare)} a month over. Until this turns positive, no nest can fill.`);
+ if(r.ins.open)add('This month','Get quotes for your insurance gaps',[!S.hosp&&'hospital cover',r.ins.death.gap>0&&'life cover of '+fmt(r.ins.death.gap),r.ins.ci.gap>0&&'critical illness cover of '+fmt(r.ins.ci.gap),r.ins.dis.gap>0&&'disability income of up to '+fmt(r.ins.dis.gap)+' a month'].filter(Boolean).join('; ').replace(/^./,x=>x.toUpperCase())+'. Then type the premium into the Insurance Nest.');
+ const by=x=>x==null?'Not reached yet':x==0?'Done':'In '+dur(x);
+ add(by(t.start),'One month of bills in cash',fmt(r.out)+' for small emergencies.');
+ if(p.costly.length)add(by(t.debt),'Clear costly debt',p.costly.join(', ')+'. Put every spare '+(S.cur=='$'?'dollar':'bit')+' here once you have one month in cash.');
+ add(by(t.liq),'Fill the Liquidity Nest',`Reach ${fmt(p.target)}, which is ${r.liq.M} months of bills${p.target<r.liq.target-1?' once the costly debt repayments are gone':''}.`+(p.extra>1?` You have ${fmt(p.extra)} more than it needs, which could go to retirement.`:''));
+ if(!S.spend)add('Next','Retirement Nest','Enter what you would spend each month in retirement.');else if(a.gap<1)add('On track','Retirement Nest','Keep up your pension contributions and check once a year.');
+ else if(!a.n)add('Review','Retirement Nest',`You are ${fmt(a.gap)} short. Look at spending less.`);
+ else if(p.rp!=null&&isFinite(p.rp)){const ok=p.rp<=p.free;add('After that',ok?'Fill the Retirement Nest':'Retirement Nest: the plan does not fit yet',ok?`Save ${fmt(p.rp)} a month until age ${a.stop}.`:`It needs ${fmt(p.rp)} a month, and you will have about ${fmt(p.free)}. Stop later, spend less, or earn more. The Retirement step shows how much each helps.`)}
+ else add('After that','Retirement Nest','Free up some monthly money first.');
+ const left=a.gap<1?p.free:p.rp!=null&&a.n?p.free-p.rp:0;add('Last','Grow the Asset Nest',t.liq!=null&&left>0?`About ${fmt(left)} a month is left for this.`:'Nothing is left for this yet, and that is fine.');return li};
+const POUT=r=>{const c4=[['Insurance',r.ins.pct,r.ins.open?r.ins.open+' to close':'No gaps',2],['Liquidity',r.liq.pct,r.liq.runway.toFixed(1)+' of '+r.liq.M+' months',3],['Retirement',r.ret.pot?Math.min(1,r.ret.grown/r.ret.pot):S.spend?1:0,fmt(r.ret.grown)+' of '+fmt(r.ret.pot),4],['Assets',S.nestG>0?1:0,fmt(S.nestG)+' so far',5]];
+ return`<h2>${r.spare>0?`You have ${fmt(r.spare)} a month to work with`:'Start with your monthly gap'}</h2><div class="four">${c4.map(([n,p,t,i])=>`<section>${n=='Assets'?nest(p?.2:0).replace(/aria-label="[^"]*"/,'aria-label="Asset nest"'):nest(p)}<h3>${n}</h3><p class="big">${n=='Assets'?'Optional':Math.round(Math.floor(p*100))+'%'}</p><p>${t}</p></section>`).join('')}</div><h2>Do this, in this order</h2><ol class="plan">${plan(r).map(([w,h,b])=>`<li><span>${w}</span><div><b>${h}</b><p>${b}</p></div></li>`).join('')}</ol><p class="fine">General education, not personal financial advice. Tax, pay rises and market swings are left out. Savings count only once: emergency cash is not counted for retirement. Talk to a licensed adviser before buying insurance or investments.</p>`};
+// ---- wiring
+const show=f=>{const e=$(f.id),v=S[f.id];if(f.type=='c')e.checked=v;else e.value=v==null?'':typeof v=='number'?v.toLocaleString('en-US',{maximumFractionDigits:3}):v};
+const fill=()=>Object.values(defs).forEach(show);
+const save=()=>{try{localStorage.setItem('four-nests',JSON.stringify({S,step,isEx}))}catch(e){}};
+const draw=()=>{const r=calc(S);STEPS.forEach((s,i)=>{$('p'+i).hidden=i!=step;const b=document.querySelector(`nav [data-s="${i}"]`);i==step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+ $('o'+step).innerHTML=(STEPS[step].o||POUT)(r);$('g-fx').hidden=!S.fx;for(const k of['famM','famY','edu'])$(k).closest('.f').hidden=!S.deps;$('famM').placeholder=Math.round(r.living).toLocaleString('en-US');$('penPay').placeholder='estimate';
+ document.querySelectorAll('.cur').forEach(e=>e.textContent=S.cur);
+ document.querySelectorAll('#sty button').forEach(b=>b.setAttribute('aria-pressed',ASSETS.every(([k],i)=>S['w'+k]==STY[b.dataset.k][i])));
+ $('msg').textContent=isEx?'This is an example household. Type over it, or start blank.':'Your numbers stay in this browser. Nobody else sees them.';save()};
+const LIM={age:[16,100],stop:[16,100],life:[16,110],penAge:[16,100],months:[1,36],famY:[0,60],ciM:[0,120],gY:[0,60]};
+const read=e=>{const f=defs[e.id];if(!f)return;let v;if(f.type=='c')v=e.checked;else if(f.type=='s'||f.type=='t')v=e.value;else{const t=e.value.replace(/[^\d.]/g,'');v=t===''?(f.ex===null?null:0):Math.min(1e10,parseFloat(t)||0);if(f.type=='p')v=Math.min(100,v);const l=LIM[e.id];if(l)v=Math.min(l[1],Math.max(l[0],v))}S[e.id]=v;isEx=false;draw()};
+$('main').addEventListener('input',e=>read(e.target));
+$('main').addEventListener('focusout',e=>{const f=defs[e.target.id];if(f)show(f)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){step=+b.dataset.s;draw();document.querySelector(`nav [data-s="${step}"]`).scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0)}if(b.dataset.k){STY[b.dataset.k].forEach((v,i)=>S['w'+ASSETS[i][0]]=v);isEx=false;fill();draw()}});
+const swap=(n,x)=>{old={S,isEx};S=n;isEx=x;step=0;$('undo').hidden=false;fill();draw()};
+$('blank').onclick=()=>swap(empty(),false);$('example').onclick=()=>swap(ex(),true);$('undo').onclick=()=>{S=old.S;isEx=old.isEx;$('undo').hidden=true;fill();draw()};
+$('copy').onclick=async()=>{const d=document.createElement('div');const t='My four nests plan\n'+plan(calc(S)).map(([w,h,b])=>{d.innerHTML=b;return`- ${w}: ${h}. ${d.textContent}`}).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy is blocked here'}setTimeout(()=>$('copy').textContent='Copy my plan',2000)};
+const start=d=>{let q=d&&d.S?d:null;if(!q)try{q=JSON.parse(localStorage.getItem('four-nests'))}catch(e){}if(q&&q.S){S={...ex(),...q.S};step=Math.min(6,q.step|0);isEx=!!q.isEx}fill();draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,step,isEx}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
